@@ -73,7 +73,6 @@ def nueva_partida():
             
 def jugar():
     global juego_pausado, contador_muertes
-
     global juego_pausado
     global spawn_activo
     
@@ -156,7 +155,7 @@ def jugar():
             
             arboles = arboles_cercanos(prota)
 
-            #ATAQUE DEL PERSONAJE Y EVALUACION DE KILLS ENEMIGAS:
+            #Ataque de enemigos al prota
             for enemigo in enemigos:
                 enemigo.atacar(prota)
                 for arbol in arboles:
@@ -166,7 +165,8 @@ def jugar():
             #Hacer que el prota no se solape con los arboles             
             for arbol in arboles:
                 colision_solida(prota, arbol) 
-            
+
+            #ATAQUE DEL PERSONAJE Y EVALUACION DE KILLS ENEMIGAS:
             prota.atacar()
             for e in enemigos:
                 if not e.estoy_vivo:
@@ -174,28 +174,31 @@ def jugar():
                     prota.ganar_xp(25)
             enemigos[:] = [e for e in enemigos if e.estoy_vivo]
     
-
-
-
-            prota.actualizar_posicion_armas()
-            camara_grupo.update()
-
             if prota.vida <= 0:
                 return                      # murió: vuelve a main()
 
+
+
+        #Actualizacion de sprites y posiciones
+        prota.actualizar_posicion_armas()
+        camara_grupo.update()
         camara_grupo.dibujar_fondo()
         camara_grupo.camara_centrada(prota)
+
+        #Actualizacion de barras y textos
         barra_prota.dibujar(VENTANA, prota.vida, prota.vida_max)
         mostrar_texto(f"{prota.vida}/{prota.vida_max}", FUENTE_POKEMON2, AMARILLO, 200, 610)
         mostrar_texto(f"{prota.vida}/{prota.vida_max}", FUENTE_POKEMON1, NEGRO, 200, 610)
         mostrar_texto(f"{contador_muertes}", FUENTE_POKEMON2, NEGRO, 100, 100)
 
+        #MENU PAUSA
         if juego_pausado:
             boton_start.dibujar(VENTANA)
             boton_quit.dibujar(VENTANA)
 
+        #Refresco de pygame
         pygame.display.flip()
-        RELOJ.tick(60)
+        RELOJ.tick(60)          #Limitacion de clock a 60 fps 
 
 #Creación de la función principal
 def main():

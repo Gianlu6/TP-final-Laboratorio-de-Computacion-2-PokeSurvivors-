@@ -49,6 +49,7 @@ class Personaje(SerVivo):
             self.xp -= self.xp_max
             self.nivel += 1
             self.vida_max += 20
+            self.xp_max*=1.5
             for movimiento in self.inventario:
                 movimiento.ataque_base += 5
 
