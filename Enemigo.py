@@ -16,10 +16,19 @@ class Enemigo(SerVivo):
         self.ultimo_chequeo = 0
         self.objetivo = (x, y)
         self.vida = vida_max        #Esto fue privatizado y convertido con @property en la clase SerVivo
-        
+
+        #Forzar la forma de la hitbox acorde a la imagen sprite recibido 
+        #Como la colicion esta basada en el atributo self.rect este solo acepta formas rectangulares
+        #Basadas en la resolucion total de la imagen, sin tener en cuenta su transparencia
+        self.mask = pygame.mask.from_surface(self.image)    #Extraigo el alfa
+        self.rect_lista = self.mask.get_bounding_rects()    #Transformo el alfa en cuadraditos chiquitos
+        if self.rect_lista: #Si no esta vacio...
+            self.rect = self.rect_lista[0].unionall(self.rect_lista[1:])    #Le asigno a self.rect esos rectangulos chicos unificados
+            self.rect.center = (x,y)    
+
     def atacar(self,objetivo):
         if self.rect.colliderect(objetivo.rect):
-            objetivo.quitar_vida(10)
+            objetivo.quitar_vida(self.ataque)
 
     def avanzar(self, Personaje):
         ahora = pygame.time.get_ticks() #devuelve cuantos segundos pasaron desde pygame.init()
@@ -57,40 +66,32 @@ class Enemigo(SerVivo):
 
             texto_offset_x = self.x - offset.x - (self.image.get_width()//2)
             texto_offset_y = self.y - offset.y + 10        
-            mostrar_texto(f"{self.vida}", FUENTE, NEGRO, texto_offset_x,texto_offset_y )            #Muestra texto de la vida
+            mostrar_texto(f"{round(self.vida)}", FUENTE, NEGRO, texto_offset_x,texto_offset_y )            #Muestra texto de la vida
 
 
 
-def actualizar_tanda_enemigos():
-    pass
-
-def spawneo_enemigos(personaje, grupo):
+def spawneo_enemigos(personaje, grupo, especies_activas):
     global ultimo_spawn
-    global Inicio_De_Tanda
-    tiempo_de_Tanda = pygame.time.get_ticks()
-    if tiempo_de_Tanda - Inicio_De_Tanda > 60000:    #¿Paso un minuto?    
-        actualizar_tanda_enemigos()
-        Inicio_De_Tanda = tiempo_de_Tanda
-    else:
-        ahora = pygame.time.get_ticks()
-        
-        if len (enemigos) < 15 and ahora - ultimo_spawn >= 1000:
-            ultimo_spawn = ahora
+    ahora = pygame.time.get_ticks()
+    
+    if len (enemigos) < 50 and ahora - ultimo_spawn >= 300:
+        ultimo_spawn = ahora
 
-            #Spawn en un radio alrededor del personaje
-            radio_minimo = (WIDTH//2)+50    #Menos de 50 pixeles del personaje no spawnean
-            radio_maximo = (WIDTH//2)+250   #Mas de 250 pixeles del persojane no spawnean
-            angulo= random.uniform(0, 360)  
-            dist = random.uniform(radio_minimo,radio_maximo)
+        #Spawn en un radio alrededor del personaje
+        radio_minimo = (WIDTH//2)+50    #Menos de 50 pixeles del personaje no spawnean
+        radio_maximo = (WIDTH//2)+250   #Mas de 250 pixeles del persojane no spawnean
+        angulo= random.uniform(0, 360)  
+        dist = random.uniform(radio_minimo,radio_maximo)
 
-            # Vector con angulo y distancia random
-            desplazamiento_spawn = pygame.math.Vector2(0,-1).rotate(angulo)*dist
-            x = int(personaje.x + desplazamiento_spawn.x)       #Podes acceder a la pocicion de un vector llamando ".x", ".y"
-            y = int(personaje.y + desplazamiento_spawn.y)   
-            
-            enemigos.append(Enemigo(100, 50, 50, 'normal', x, y, malo_sprite, grupo))
+        # Vector con angulo y distancia random
+        desplazamiento_spawn = pygame.math.Vector2(0,-1).rotate(angulo)*dist
+        x = int(personaje.x + desplazamiento_spawn.x)       #Podes acceder a la pocicion de un vector llamando ".x", ".y"
+        y = int(personaje.y + desplazamiento_spawn.y)   
 
-        for enemigo in enemigos:
-            enemigo.avanzar(personaje)
-            colision_empuje(enemigo,personaje)
-        colision_todos(enemigos)
+        especie_elegida = random.choice(especies_activas)       #Random choise elige elemento al azar de un iterable
+        enemigos.append(Enemigo(especie_elegida['vida'], especie_elegida['ataque'], especie_elegida['defensa'], especie_elegida['tipo'], x, y, especie_elegida['sprite_final'], grupo))
+
+    for enemigo in enemigos:
+        enemigo.avanzar(personaje)
+        colision_empuje(enemigo,personaje)
+    colision_todos(enemigos)
