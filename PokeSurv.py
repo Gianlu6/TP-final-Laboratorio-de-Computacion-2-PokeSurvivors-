@@ -15,6 +15,7 @@ from Llamada_Api import *
 
 #variables de juego
 juego_pausado = False
+contador_muertes = 0
 
 #cargar imagen de menu
 menu_start = pygame.image.load("sprites/menu_start.png").convert_alpha()
@@ -38,6 +39,7 @@ spawn_inicial = [{'nombre': 'magikarp', 'ataque': 10, 'defensa': 55, 'vida': 20,
                 {'nombre': 'zubat', 'ataque': 45, 'defensa': 35, 'vida': 40, 'velocidad': 55, 'tipo': ['poison', 'flying'], 'altura': 8, 'sprite_url': 'recursos/zubat.png'}]
 spawn_activo = []
 
+
 def menu_principal():
     while True:
         for event in pygame.event.get():
@@ -57,12 +59,12 @@ def menu_principal():
         pygame.display.flip()
         RELOJ.tick(60)
 
-
 def nueva_partida():
-    global camara_grupo, prota, barra_prota, juego_pausado
+    global camara_grupo, prota, barra_prota, juego_pausado, contador_muertes
     
     juego_pausado = False
     reiniciar_arboles()
+    contador_muertes = 0
     enemigos.clear()
     camara_grupo = GrupoCamara("recursos/pasto.jpg")
     prota = Personaje(1000, 55, 40, 'electric', WIDTH//2, HEIGHT//2,
@@ -70,6 +72,8 @@ def nueva_partida():
     barra_prota = BarraVida(100, 600, 300, 50, prota.vida_max)
             
 def jugar():
+    global juego_pausado, contador_muertes
+
     global juego_pausado
     global spawn_activo
     
@@ -79,15 +83,17 @@ def jugar():
     pokemones_actuales = []
     ejecutando = True
 
-    #Cargar los pokemones iniciales:
-    spawn_activo[:] = [p.copy() for p in spawn_inicial]
+    #Cargar los pokemones iniciales y sus sprites:
+    spawn_activo[:] = [p.copy() for p in spawn_inicial] #COPIAR lista. NUNCA ASIGNAR DIRECTAMENTE
     for pokemon in spawn_activo:
         if "sprite_final" not in pokemon:
             img_cruda = pygame.image.load(pokemon["sprite_url"]).convert_alpha() 
             normalizar_escala = 30*((pokemon['altura']*10)**COEFICIENTE_ESCALA)      
             pokemon["sprite_final"]= pygame.transform.scale(img_cruda, (normalizar_escala, normalizar_escala))
-    
+
+    #BUCLE PRINCIPAL----------------------------------------------------------
     while True:
+        #Si cerras ventana se procede a cerrar el juego y limpiar todo
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 ejecutando = False
@@ -100,7 +106,6 @@ def jugar():
             if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
                 juego_pausado = not juego_pausado
 
-            
             if juego_pausado and event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 if boton_start.rect.collidepoint(event.pos):
                     juego_pausado = False
@@ -109,8 +114,8 @@ def jugar():
                     pygame.quit()
                     sys.exit()
 
+        #Espera de las teclas para moverse
         if not juego_pausado:
-            #Espera de las teclas para moverse
             tecla = pygame.key.get_pressed()
             if tecla[pygame.K_LEFT]:
                 prota.moverse(-prota.velocidad, 0)
@@ -123,6 +128,7 @@ def jugar():
             if tecla[pygame.K_DOWN]:
                 prota.moverse(0, prota.velocidad)
 
+            #Actualizar chunk de arboles
             actualizar_arboles(prota, camara_grupo, arbol_img)
 
 
@@ -141,31 +147,38 @@ def jugar():
                         escala_normalizada = 30*((pokemon['altura']*10)**COEFICIENTE_ESCALA)      
                         pokemon["sprite_final"]= pygame.transform.scale(pokemon["sprite"], (escala_normalizada, escala_normalizada))
                 spawn_activo = oleada_recibida          #Los datos depositados en oleada_recibida pasan a la lista que usa el spawn constantemente
-    
             except queue.Empty:
-                
                 pass    #Ignorar si no hay oleada nueva
-    
-            if spawn_activo:
+
+            #SPAWN DE ENEMIGOS
+            if spawn_activo: #Se hay especies cargadas en el spawn_activo
                 spawneo_enemigos(prota, camara_grupo,spawn_activo)
             
             arboles = arboles_cercanos(prota)
-            
+
+            #ATAQUE DEL PERSONAJE Y EVALUACION DE KILLS ENEMIGAS:
             for enemigo in enemigos:
                 enemigo.atacar(prota)
                 for arbol in arboles:
                     colision_solida(enemigo, arbol)
-                
+
+
+            #Hacer que el prota no se solape con los arboles             
             for arbol in arboles:
                 colision_solida(prota, arbol) 
             
             prota.atacar()
+            for e in enemigos:
+                if not e.estoy_vivo:
+                    contador_muertes += 1
+                    prota.ganar_xp(25)
             enemigos[:] = [e for e in enemigos if e.estoy_vivo]
-            
+    
+
+
+
             prota.actualizar_posicion_armas()
             camara_grupo.update()
-
-            
 
             if prota.vida <= 0:
                 return                      # murió: vuelve a main()
@@ -175,6 +188,7 @@ def jugar():
         barra_prota.dibujar(VENTANA, prota.vida, prota.vida_max)
         mostrar_texto(f"{prota.vida}/{prota.vida_max}", FUENTE_POKEMON2, AMARILLO, 200, 610)
         mostrar_texto(f"{prota.vida}/{prota.vida_max}", FUENTE_POKEMON1, NEGRO, 200, 610)
+        mostrar_texto(f"{contador_muertes}", FUENTE_POKEMON2, NEGRO, 100, 100)
 
         if juego_pausado:
             boton_start.dibujar(VENTANA)
