@@ -202,6 +202,11 @@ class ColaFerrea (Movimiento):
         if self.tiempo_recarga-valor>invulnerabilidad and self.tiempo_recarga-valor > self.tiempo_latigazo: #->Invulnerabilidad fija en todo SerVivo  
             self.tiempo_recarga-=valor
 
+    
+    def subir_rango(self,nuevo_rango):
+        self.rango+=int(nuevo_rango*self.rango)
+        self.latigazo_image = pygame.transform.scale(self.latigazo_image, (self.rango, self.rango))
+
 #Cada cierto tiempo de recarga, creo un latigo
 #Ese latigo tiene un tiempo de vida que si no se cumple hara daño a todos los que colicionencon el 
 #Cuando se cumpla la vida el latigo muere

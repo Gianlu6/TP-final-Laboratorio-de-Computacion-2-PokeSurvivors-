@@ -29,7 +29,7 @@ class Personaje(SerVivo):
                             Placaje(self.x, self.y, pygame.Surface((0,0)), grupo, self.ataque,500,0,NORMAL),
                             Rayo(x,y,rayoATQ_sprite,grupo,self.ataque,800,1,ELECTRICO), 
                             Chispitas(self.x, self.y,rayito_sprite,self.grupo,self.ataque,500,400,ELECTRICO,self.velocidad),
-                            ColaFerrea(self.x, self.y, colaferrea_sprite, self.grupo, self.ataque, 1000, 300, ACERO)]
+                            ColaFerrea(self.x, self.y, colaferrea_sprite, self.grupo, self.ataque, 1000, 100, ACERO)]
 
 
 
