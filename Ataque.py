@@ -4,8 +4,6 @@ from sprites import *
 from Clases_Abs import *
 from constantes import *
 
-#Base de ataques?
-#Cola férrea, ataque normal para los de tierra (látigo de VS)
 
 # ---------- PROYECTILES ----------
 class Proyectiles(Entidad):
@@ -198,6 +196,11 @@ class ColaFerrea (Movimiento):
                     if self.latigazo.rect.colliderect(enemigo.rect):
                             enemigo.quitar_vida(calculo_danio(autor,enemigo,self))
 
+# Pasado el tiempo de recarga se crea una clase Latigo con su propio sprite y colicion
+# Si hay una clase Latigo instanciada se evalua cuanto tiempo se muestra animado en pantalla
+# Si paso el tiempo de animacion el Latigo muere sino se evalua si un enemigo toca el Latigo para aplicarle daño
+
+
     def bajar_tiempo_recarga(self,valor,invulnerabilidad):
         if self.tiempo_recarga-valor>invulnerabilidad and self.tiempo_recarga-valor > self.tiempo_latigazo: #->Invulnerabilidad fija en todo SerVivo  
             self.tiempo_recarga-=valor
@@ -207,7 +210,5 @@ class ColaFerrea (Movimiento):
         self.rango+=int(nuevo_rango*self.rango)
         self.latigazo_image = pygame.transform.scale(self.latigazo_image, (self.rango, self.rango))
 
-#Cada cierto tiempo de recarga, creo un latigo
-#Ese latigo tiene un tiempo de vida que si no se cumple hara daño a todos los que colicionencon el 
-#Cuando se cumpla la vida el latigo muere
+
             
