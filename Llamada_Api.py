@@ -1,10 +1,9 @@
 import requests
 import io
-import time
 import random
-import threading
-import queue
 import pygame
+
+from constantes import *
 
 #Los datos de pokemon descargados en la API se guardan en un diccionario para ahorrar tiempo de carga cuando toca de nuevo el pokemon o se reinicia la partida
 Cache_pokemons = {} 
@@ -20,10 +19,14 @@ def obtener_pokemon(id):
         req.raise_for_status()
         dicc = req.json()
 
-        #Extraccion de tipos de la API (tiene muchas vueltas)
-        tipos = []
+        #Extraccion de tipos de la API (tiene muchas vueltas y puede ser maximo 2 tipos el pokemon)
+        tipo_api = []
         for pos in dicc['types']:
-            tipos.append(pos['type']['name'])   
+            tipo_api.append(pos['type']['name'])   
+
+        #Comprenhencion que compara la lista de strings de la api y le asigna una clase "tipo" segun su atributo tipo.nombre
+        #Los tipos son listas de clases porque su contenido tiene toda la informacion de comportamiento, debilidades y fortalezas en ataque 
+        tipos = [t for t in TODOS_LOS_TIPOS if t.nombre in tipo_api]
 
         #Recopilacion de datos finales
         poke_dato = {'nombre':dicc['name'],'ataque':dicc['stats'][1]['base_stat'],'defensa':dicc['stats'][2]['base_stat'],

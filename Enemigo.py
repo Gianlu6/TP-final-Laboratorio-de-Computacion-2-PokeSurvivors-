@@ -3,19 +3,23 @@ from Clases_Abs import SerVivo
 import pygame
 from constantes import *
 from sprites import *
+from Ataque import Placaje
 import random
 
 ultimo_spawn = 0
 enemigos = []
-Inicio_De_Tanda = 0
+maximo_enemigos = 30
+tiempo_entre_enemigos = 1000
+multiplicador_stats = 1
 
 class Enemigo(SerVivo):
-    def __init__(self, vida_max, ataque, defensa, tipo, x, y, image, grupo, velocidad=2):
-        super().__init__(vida_max, ataque, defensa, tipo, x, y, image, grupo, velocidad)
+    def __init__(self, vida_max, ataque, defensa, tipos, x, y, image, grupo, velocidad=2):
+        super().__init__(vida_max, ataque, defensa, tipos, x, y, image, grupo, velocidad)
         self.intervalo = 500
         self.ultimo_chequeo = 0
         self.objetivo = (x, y)
         self.vida = vida_max        #Esto fue privatizado y convertido con @property en la clase SerVivo
+        self.movimiento = Placaje(self.x, self.y, pygame.Surface((0,0)), grupo, self.ataque,500,0,self.tipo)
 
         #Forzar la forma de la hitbox acorde a la imagen sprite recibido 
         #Como la colicion esta basada en el atributo self.rect este solo acepta formas rectangulares
@@ -27,8 +31,7 @@ class Enemigo(SerVivo):
             self.rect.center = (x,y)    
 
     def atacar(self,objetivo):
-        if self.rect.colliderect(objetivo.rect):
-            objetivo.quitar_vida(self.ataque)
+        self.movimiento.atacar(self, [objetivo])
 
     def avanzar(self, Personaje):
         ahora = pygame.time.get_ticks() #devuelve cuantos segundos pasaron desde pygame.init()
@@ -72,9 +75,13 @@ class Enemigo(SerVivo):
 
 def spawneo_enemigos(personaje, grupo, especies_activas):
     global ultimo_spawn
+    global multiplicador_stats
+    global tiempo_entre_enemigos
+    global maximo_enemigos
+    
     ahora = pygame.time.get_ticks()
     
-    if len (enemigos) < 50 and ahora - ultimo_spawn >= 300:
+    if len (enemigos) < maximo_enemigos and ahora - ultimo_spawn >= tiempo_entre_enemigos:
         ultimo_spawn = ahora
 
         #Spawn en un radio alrededor del personaje
@@ -89,9 +96,18 @@ def spawneo_enemigos(personaje, grupo, especies_activas):
         y = int(personaje.y + desplazamiento_spawn.y)   
 
         especie_elegida = random.choice(especies_activas)       #Random choise elige elemento al azar de un iterable
-        enemigos.append(Enemigo(especie_elegida['vida'], especie_elegida['ataque'], especie_elegida['defensa'], especie_elegida['tipo'], x, y, especie_elegida['sprite_final'], grupo))
+        enemigos.append(Enemigo(int(especie_elegida['vida']*multiplicador_stats), int(especie_elegida['ataque']*multiplicador_stats), int(especie_elegida['defensa']), especie_elegida['tipo'], x, y, especie_elegida['sprite_final'], grupo))
 
     for enemigo in enemigos:
         enemigo.avanzar(personaje)
         colision_empuje(enemigo,personaje)
     colision_todos(enemigos)
+
+
+def aumento_De_dificultad():
+    global maximo_enemigos
+    global tiempo_entre_enemigos
+    global multiplicador_stats
+    maximo_enemigos+= int(maximo_enemigos*1.5)
+    tiempo_entre_enemigos = int(tiempo_entre_enemigos*0.5)
+    multiplicador_stats += 0.3      #Defensa, daño y vida suben un 30%

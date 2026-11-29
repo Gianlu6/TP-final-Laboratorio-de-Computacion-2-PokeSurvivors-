@@ -4,8 +4,8 @@ from Enemigo import *
 from sprites import *
 
 class Personaje(SerVivo):
-    def __init__(self, vida_max, ataque, defensa, tipo, x, y, image, grupo, rango,velocidad):
-        super().__init__(vida_max, ataque, defensa, tipo, x, y, image, grupo,velocidad)
+    def __init__(self, vida_max, ataque, defensa, tipos, x, y, image, grupo, rango,velocidad):
+        super().__init__(vida_max, ataque, defensa, tipos, x, y, image, grupo,velocidad)
         self.vida = vida_max        #Esto fue privatizado y convertido con @property en la clase SerVivo
         self.rango = rango
         self.grupo = grupo
@@ -25,11 +25,11 @@ class Personaje(SerVivo):
         self.rect.center = (x,y)
 
         #Instancia de los ataques
-        self.inventario = [ElectroTela(self.x, self.y, electroTela_sprite, grupo, self.ataque,500,self.rango),
-                           Placaje(self.x, self.y, pygame.Surface((0,0)), grupo, self.ataque,500,0),
-                           Rayo(x,y,rayoATQ_sprite,grupo,self.ataque*0.2,500,1), 
-                           Chispitas(self.x, self.y,rayito_sprite,self.grupo,self.ataque,500,600,self.velocidad)]
-        #self.inventario = []
+        self.inventario = [ElectroTela(self.x, self.y, electroTela_sprite, grupo, self.ataque,500,self.rango,ELECTRICO),
+                           Placaje(self.x, self.y, pygame.Surface((0,0)), grupo, self.ataque,500,0,NORMAL),
+                           Rayo(x,y,rayoATQ_sprite,grupo,self.ataque,800,1,ELECTRICO), 
+                           Chispitas(self.x, self.y,rayito_sprite,self.grupo,self.ataque,500,400,ELECTRICO,self.velocidad)]
+
 
     #Cuando personaje ataca itera los ataques que tiene y llama el metodo atacar
     def atacar(self):
@@ -48,10 +48,23 @@ class Personaje(SerVivo):
         if self.xp >= self.xp_max:
             self.xp -= self.xp_max
             self.nivel += 1
-            self.vida_max += 20
-            self.xp_max*=1.5
+            self.vida_max += random.randint(10,20)      #Incremento random aaa
+            self.ataque +=random.randint(3,5)
+            self.defensa +=random.randint(5,10)
+            self.xp_max*=1.3        #Cada nivel alcanzado cuesta un 30% mas que el anterior
+
             for movimiento in self.inventario:
-                movimiento.ataque_base += 5
+                movimiento.ataque_base *= 1.2           #El ataque del arma sube un 20% del ataque base del personaje
+                if hasattr (movimiento,"subir_rango"):      #Algunas armas suben su rango y el tamaño de su colicion e imagen
+                    movimiento.subir_rango(0.05)
+                if hasattr(movimiento,"bajar_tiempo_recarga"):      #El rayo baja su cooldown
+                    movimiento.bajar_tiempo_recarga(50,self.invulnerabilidad)
+
+            #Aumento de dificultad de enemigos cada 5 niveles
+            if self.nivel%5 == 0:
+                aumento_De_dificultad()              
+    
+
 
     #Por temas de prioridad y orden cronologico de dibujado uso del update para forzar la modificacion de la direccion de la imagen
     def update(self):

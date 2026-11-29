@@ -26,15 +26,20 @@ class Entidad(pygame.sprite.Sprite, ABC):
     
 
 class SerVivo(Entidad):
-    def __init__(self, vida_max, ataque, defensa, tipo, x, y, sprite, grupo,velocidad):    # x, y -> Coordenadas de posición
+    def __init__(self, vida_max, ataque, defensa, tipos, x, y, sprite, grupo,velocidad):    # x, y -> Coordenadas de posición
             super().__init__(x,y,sprite,grupo)         
             self.__vida_max = vida_max
             self.__vida = vida_max 
             self.__ataque = ataque
             self.__defensa = defensa
-            self.__tipo = tipo
             self.grupo = grupo
-            
+
+            #Casteo de lista para poder iterar en un for ya sea que tenga un tipo o dos
+            if isinstance (tipos,(list,tuple)):
+                self.__tipo = list(tipos)
+            else:
+                self.__tipo = [tipos]
+
             self.__velocidad = velocidad
             self.image_original = self.image       #Necesito guardar la imagen original para que vuelva al estado normal de haberse teñido de rojo de recibir daño
             self.tiempo_danio = 0               # -> Tiempo que pasó desde que se hizo daño (MILISEGUNDOS)
@@ -151,15 +156,24 @@ class SerVivo(Entidad):
 
 #Entidad -> Movimiento/ataque/arma -> Impactrueno
 class Movimiento(Entidad):
-    def __init__(self, x, y, sprite, grupo, ataque_base, tiempo_recarga,rango):
+    def __init__(self, x, y, sprite, grupo, ataque_base, tiempo_recarga,rango,tipo):
         super().__init__(x, y, sprite, grupo)
         self.ataque_base = ataque_base
         self.tiempo_recarga = tiempo_recarga
+        
         self.offset_x = 0       #Por defecto en 0 pero si hay un Movimiento/Ataque que siga al personaje, se desplaza para que no tape al personaje
         self.offset_y = 0
         self.z = 0
         self.rango = rango
 
+        #Casteo de lista para poder iterar en un for ya sea que tenga un tipo o dos
+        if isinstance (tipo,(list,tuple)):
+            self.tipo = list(tipo)
+        else:
+            self.tipo = [tipo]
+
     @abstractmethod                     #Cada ataque ES distinto 
     def atacar(self,autor,objetivos):
         pass
+
+

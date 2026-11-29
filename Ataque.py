@@ -6,14 +6,6 @@ from constantes import *
 
 #Base de ataques?
 #Cola férrea, ataque normal para los de tierra (látigo de VS)
-#Bola voltio: Protectil? Varita de fuego? El ataque sube en base a la velocidad
-
-#Proyectiles?
-
-#Enemigo. Ataques segun tipo (daño de contacto y proyectiles):
-#Fuego y agua: proyectiles, fuego hace mas daño, agua lanza mas proyectiles
-#Lucha, acero, roca: Daño por contacto, mínimo pero varios por segundo en lucha y acero hace mas daño pero el cooldown es mas largo
-#Tierra: daño de contacto o area con terremotos
 
 # ---------- PROYECTILES ----------
 class Proyectiles(Entidad):
@@ -37,12 +29,12 @@ class Proyectiles(Entidad):
 
 #--------------------------------------Ataques---------------------------------------------
 class Chispitas (Movimiento):
-    def __init__(self, x, y, sprite, grupo, ataque_base, tiempo_recarga, rango, velocidad):
-        super().__init__(x, y, sprite, grupo, ataque_base, tiempo_recarga, rango)
+    def __init__(self, x, y, sprite, grupo, ataque_base, tiempo_recarga, rango, tipo, velocidad):
+        super().__init__(x, y, sprite, grupo, ataque_base, tiempo_recarga, rango, tipo)
         self.velocidad = velocidad*5
         self.proyectiles = []
         self.tiempo_disparo = 0
-        self.ataque_base *= 0.3
+        self.ataque_base *= 0.4     #Balance de arma para que no tome lineal el ataque del personaje
         self.sprite_original = self.image
         self.image = pygame.Surface((0,0)) #Dejamos el sprite Vacio
         
@@ -77,7 +69,7 @@ class Chispitas (Movimiento):
 
                     for enemigo in objetivos:
                         if proyectil.estoy_vivo and proyectil.rect.colliderect(enemigo.rect):
-                            enemigo.quitar_vida(self.ataque_base)
+                            enemigo.quitar_vida(round(calculo_danio(autor,enemigo,self),2))
                             proyectil.estoy_vivo = False
                             proyectil.kill()
     def update(self):
@@ -86,8 +78,9 @@ class Chispitas (Movimiento):
         #NOTA: Uso de slicing por la mutabilidad de la lista (asignar normalmente no reeplaza datos sino que apunta a misma direccion de memoria)
 
 class Rayo (Movimiento):             #Impacto de rayos a enemigos random
-    def __init__(self, x, y, sprite, grupo, ataque_base, tiempo_recarga, rango):
-        super().__init__(x, y, sprite, grupo, ataque_base, tiempo_recarga, rango)
+    def __init__(self, x, y, sprite, grupo, ataque_base, tiempo_recarga, rango, tipo):
+        super().__init__(x, y, sprite, grupo, ataque_base, tiempo_recarga, rango, tipo)
+        self.ataque_base*=0.2 
         self.ultimo_ataque = 0
         self.image = pygame.Surface((0,0)) #Dejamos el sprite Vacio
         self.rayo_image = sprite
@@ -105,11 +98,14 @@ class Rayo (Movimiento):             #Impacto de rayos a enemigos random
 
             if len(victimas_en_rango)!=0:
                 victima = random.choice(victimas_en_rango)
-                victima.quitar_vida(self.ataque_base)  #Dañar enemigo aleatorio
+                victima.quitar_vida(round(calculo_danio(autor,victima,self),2))  #Dañar enemigo aleatorio
                 self.mostrar_rayo(autor.buscar_pos(victima))
                 self.ultimo_ataque = self.t_ahora
                 self.timepo_rayo = self.t_ahora
-        
+
+    def bajar_tiempo_recarga(self,valor,invulnerabilidad):
+        if self.tiempo_recarga-valor>invulnerabilidad: #->Invulnerabilidad fija en todo SerVivo  
+            self.tiempo_recarga-=valor
 
     def mostrar_rayo(self,pos):
         self.image = self.rayo_image           #Mostrar sprite de rayo
@@ -124,23 +120,24 @@ class Rayo (Movimiento):             #Impacto de rayos a enemigos random
             self.borrar_rayo()
             
 class Placaje (Movimiento):     #Daño de contacto de personaje del tipo 'normal' para los que son inmunes al rayo
-    def __init__(self, x, y, sprite, grupo, ataque_base, tiempo_recarga, rango):
-        super().__init__(x, y, sprite, grupo, ataque_base, tiempo_recarga, rango)
-        self.ataque_base = ataque_base*0.5
+    def __init__(self, x, y, sprite, grupo, ataque_base, tiempo_recarga, rango, tipo):
+        super().__init__(x, y, sprite, grupo, ataque_base, tiempo_recarga, rango, tipo)
+        self.ataque_base = ataque_base*0.5  #Balance de arma para que no tome lineal el ataque del personaje
 
     def atacar(self, autor, objetivos):
         super().atacar(autor, objetivos)       
         for enemigo in objetivos:           
             if autor.rect.colliderect(enemigo.rect):
-                        enemigo.quitar_vida(self.ataque_base)
+                        enemigo.quitar_vida(round(calculo_danio(autor,enemigo,self),2))
 
 class ElectroTela (Movimiento):     #Area electrica que drena vida cada medio segundo. 
-    def __init__(self, x, y, sprite, grupo, ataque_base, tiempo_recarga,rango):
-        super().__init__(x, y, sprite, grupo, ataque_base, tiempo_recarga,rango)
+    def __init__(self, x, y, sprite, grupo, ataque_base, tiempo_recarga,rango, tipo):
+        super().__init__(x, y, sprite, grupo, ataque_base, tiempo_recarga,rango, tipo)
         self.image = pygame.transform.scale_by(self.image,self.rango)
         self.rect = self.image.get_rect(center=(x, y))
-        self.radius = self.rect.width //2.5 #Creacion de colicion circular
-        self.ataque_base = ataque_base*0.3
+        self.radio_inicial = self.rect.width // 2.5
+        self.radius = self.radio_inicial      #Creacion de colicion circular
+        self.ataque_base = ataque_base*0.3              #Balance de arma para que no tome lineal el ataque del personaje
         self.ultimo_ataque = 0
     
     def atacar(self,autor,objetivos):
@@ -148,5 +145,11 @@ class ElectroTela (Movimiento):     #Area electrica que drena vida cada medio se
         if self.t_ahora - self.ultimo_ataque > self.tiempo_recarga:
             for enemigo in objetivos:
                 if pygame.sprite.collide_circle(self, enemigo):
-                    enemigo.quitar_vida(self.ataque_base)
+                    enemigo.quitar_vida(round(calculo_danio(autor,enemigo,self),2))
             self.ultimo_ataque = self.t_ahora
+
+    def subir_rango(self,nuevo_rango):
+        self.rango+=nuevo_rango
+        self.image = pygame.transform.smoothscale(self.image, (200*self.rango, 200*self.rango))
+        self.rect = self.image.get_rect(center=(self.x,self.y))
+        self.radius = self.radio_inicial*self.rango

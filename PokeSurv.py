@@ -17,6 +17,7 @@ from Llamada_Api import *
 juego_pausado = False
 contador_muertes = 0
 
+
 #cargar imagen de menu
 menu_start = pygame.image.load("sprites/menu_start.png").convert_alpha()
 menu_quit = pygame.image.load("sprites/menu_quit.png").convert_alpha()
@@ -67,7 +68,7 @@ def nueva_partida():
     contador_muertes = 0
     enemigos.clear()
     camara_grupo = GrupoCamara("recursos/pasto.jpg")
-    prota = Personaje(1000, 55, 40, 'electric', WIDTH//2, HEIGHT//2,
+    prota = Personaje(1000, 55, 40, ELECTRICO, WIDTH//2, HEIGHT//2,
                       prota_sprite, camara_grupo, 1, VELOCIDAD_PERSONAJE)
     barra_prota = BarraVida(100, 600, 300, 50, prota.vida_max)
             
@@ -79,7 +80,6 @@ def jugar():
     #Se inician el hilo secundario
     hilo1 = threading.Thread(target=hilo_oleada,args=(cola_main,evento_terminador),daemon=True)
     hilo1.start()
-    pokemones_actuales = []
     ejecutando = True
 
     #Cargar los pokemones iniciales y sus sprites:
@@ -173,6 +173,8 @@ def jugar():
                     contador_muertes += 1
                     prota.ganar_xp(25)
             enemigos[:] = [e for e in enemigos if e.estoy_vivo]
+
+            
     
             if prota.vida <= 0:
                 return                      # murió: vuelve a main()
