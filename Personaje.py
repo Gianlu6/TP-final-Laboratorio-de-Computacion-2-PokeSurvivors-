@@ -19,6 +19,7 @@ class Personaje(SerVivo):
         self.nivel = 1
         self.xp = 0
         self.xp_max = 100
+        self.puntos = 0
 
         #Ajuste de la hitbox
         self.rect = self.rect.inflate(-55, -55)
