@@ -48,10 +48,11 @@ class Personaje(SerVivo):
         if self.xp >= self.xp_max:
             self.xp -= self.xp_max
             self.nivel += 1
+            sonido_nivel.play()
             self.vida_max += random.randint(10,20)      #Incremento random aaa
             self.ataque +=random.randint(3,5)
             self.defensa +=random.randint(5,10)
-            self.xp_max*=1.3        #Cada nivel alcanzado cuesta un 30% mas que el anterior
+            self.xp_max = int(self.xp_max * 1.3)        #Cada nivel alcanzado cuesta un 30% mas que el anterior
 
             for movimiento in self.inventario:
                 movimiento.ataque_base *= 1.2           #El ataque del arma sube un 20% del ataque base del personaje
@@ -63,8 +64,6 @@ class Personaje(SerVivo):
             #Aumento de dificultad de enemigos cada 5 niveles
             if self.nivel%5 == 0:
                 aumento_De_dificultad()              
-    
-
 
     #Por temas de prioridad y orden cronologico de dibujado uso del update para forzar la modificacion de la direccion de la imagen
     def update(self):

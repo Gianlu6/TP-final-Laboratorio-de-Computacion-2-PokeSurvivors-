@@ -74,7 +74,6 @@ def nueva_partida():
             
 def jugar():
     global juego_pausado, contador_muertes
-    global juego_pausado
     global spawn_activo
     
     #Se inician el hilo secundario
@@ -213,6 +212,10 @@ if __name__ =='__main__':               #Llamada al main() para ejecutar código
     pygame.init()
     RELOJ = pygame.time.Clock()
     pygame.display.set_caption("Pokemon Survivor")
+
+    pygame.mixer.music.load("recursos/Musica.mp3")        #reproductor de musica de fondo
+    pygame.mixer.music.set_volume(0.15)                      
+    pygame.mixer.music.play(-1)
 
     camara_grupo = GrupoCamara("recursos/pasto.jpg")   # para que exista en el primer menú
     main()
