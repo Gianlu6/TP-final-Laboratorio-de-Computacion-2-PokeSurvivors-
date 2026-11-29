@@ -19,6 +19,7 @@ class Personaje(SerVivo):
         self.nivel = 1
         self.xp = 0
         self.xp_max = 100
+        self.puntos = 0
 
         #Ajuste de la hitbox
         self.rect = self.rect.inflate(-55, -55)
@@ -48,26 +49,27 @@ class Personaje(SerVivo):
     def ganar_xp(self, cantidad):
         self.xp += cantidad
         if self.xp >= self.xp_max:
-            self.subir_nivel()              
+            self.subir_nivel()     
 
     def subir_nivel(self):
         self.xp -= self.xp_max
         self.nivel += 1
+        sonido_nivel.play()
         self.vida_max += random.randint(10,20)      #Incremento random aaa
         self.curar_vida(20)
-        self.ataque +=random.randint(3,5)
-        self.defensa +=random.randint(5,10)
-        self.xp_max*=1.3        #Cada nivel alcanzado cuesta un 30% mas que el anterior
+        self.ataque += random.randint(3,5)
+        self.defensa += random.randint(5,10)
+        self.xp_max = int(self.xp_max * 1.3)        #Cada nivel alcanzado cuesta un 30% mas que el anterior
 
         for movimiento in self.inventario:
             movimiento.ataque_base *= 1.2           #El ataque del arma sube un 20% del ataque base del personaje
-            if hasattr (movimiento,"subir_rango"):      #Algunas armas suben su rango y el tamaño de su colicion e imagen
+            if hasattr(movimiento, "subir_rango"):      #Algunas armas suben su rango y el tamaño de su colicion e imagen
                 movimiento.subir_rango(0.05)
-            if hasattr(movimiento,"bajar_tiempo_recarga"):      #El rayo baja su cooldown
-                movimiento.bajar_tiempo_recarga(50,self.invulnerabilidad)
+            if hasattr(movimiento, "bajar_tiempo_recarga"):      #El rayo baja su cooldown
+                movimiento.bajar_tiempo_recarga(50, self.invulnerabilidad)
 
         #Aumento de dificultad de enemigos cada 5 niveles
-        if self.nivel%5 == 0:
+        if self.nivel % 5 == 0:
             aumento_De_dificultad()
 
     #Por temas de prioridad y orden cronologico de dibujado uso del update para forzar la modificacion de la direccion de la imagen

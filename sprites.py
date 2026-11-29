@@ -17,3 +17,11 @@ rayito_sprite = pygame.transform.scale(rayito_sprite_load, (30, 30))
 
 colaferrea_sprite_load = pygame.image.load("recursos/ColaFerrea.png").convert_alpha()
 colaferrea_sprite = pygame.transform.scale(colaferrea_sprite_load, (150, 150))
+#sonidos
+pygame.mixer.init()
+
+sonido_nivel = pygame.mixer.Sound("recursos/nivel.wav")
+sonido_nivel.set_volume(0.2)
+
+sonido_chispitas = pygame.mixer.Sound("recursos/disparo.wav")
+sonido_chispitas.set_volume(0.10)
