@@ -26,9 +26,11 @@ class Personaje(SerVivo):
 
         #Instancia de los ataques
         self.inventario = [ElectroTela(self.x, self.y, electroTela_sprite, grupo, self.ataque,500,self.rango,ELECTRICO),
-                           Placaje(self.x, self.y, pygame.Surface((0,0)), grupo, self.ataque,500,0,NORMAL),
-                           Rayo(x,y,rayoATQ_sprite,grupo,self.ataque,800,1,ELECTRICO), 
-                           Chispitas(self.x, self.y,rayito_sprite,self.grupo,self.ataque,500,400,ELECTRICO,self.velocidad)]
+                            Placaje(self.x, self.y, pygame.Surface((0,0)), grupo, self.ataque,500,0,NORMAL),
+                            Rayo(x,y,rayoATQ_sprite,grupo,self.ataque,800,1,ELECTRICO), 
+                            Chispitas(self.x, self.y,rayito_sprite,self.grupo,self.ataque,500,400,ELECTRICO,self.velocidad),
+                            ColaFerrea(self.x, self.y, colaferrea_sprite, self.grupo, self.ataque, 1000, 300, ACERO)]
+
 
 
     #Cuando personaje ataca itera los ataques que tiene y llama el metodo atacar
@@ -38,7 +40,7 @@ class Personaje(SerVivo):
 
     def actualizar_posicion_armas(self):    #Refresca pocicion de ataques que siguen a personaje y se desfasan por separacion
         for movimiento in self.inventario:
-            if type(movimiento) is ElectroTela:
+            if type(movimiento) is ElectroTela or type(movimiento) is ColaFerrea:
                 dx = (self.x + movimiento.offset_x) - movimiento.x
                 dy = (self.y + movimiento.offset_y) - movimiento.y
                 movimiento.moverse(dx, dy)

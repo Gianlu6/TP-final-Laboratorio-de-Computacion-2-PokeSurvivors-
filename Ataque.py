@@ -18,13 +18,23 @@ class Proyectiles(Entidad):
         self.vy = math.sin(self.angulo) * self.velocidad
 
         #Ajustar rotacion del sprite
-        self.image = pygame.transform.rotate(self.image, -math.degrees(self.angulo)) #El rompepelotas de pygame quiere los grados en grados y el angulo se calculo en radianes pipipi
+        self.image = pygame.transform.rotate(self.image, -math.degrees(self.angulo)) #El ************ de pygame quiere los grados en grados y el angulo se calculo en radianes pipipi
         self.rect = self.image.get_rect(center=(x, y))
 
     def moverse (self): #Recibe parámetros de cuanto hay que moverse
         self.x += self.vx
         self.y += self.vy
         self.rect.center = (self.x, self.y)
+
+class Latigazo(Entidad):
+    def __init__(self, x, y, sprite, grupo):
+        super().__init__(x, y, sprite, grupo)
+        self.rect = self.image.get_rect(center=(x, y))
+    
+    def rotar(self,axis):
+        self.image = pygame.transform.flip(self.image, axis, False)
+        self.rect = self.image.get_rect(center=(self.x, self.y))
+                    
 
 
 #--------------------------------------Ataques---------------------------------------------
@@ -69,7 +79,7 @@ class Chispitas (Movimiento):
 
                     for enemigo in objetivos:
                         if proyectil.estoy_vivo and proyectil.rect.colliderect(enemigo.rect):
-                            enemigo.quitar_vida(round(calculo_danio(autor,enemigo,self),2))
+                            enemigo.quitar_vida(calculo_danio(autor,enemigo,self))
                             proyectil.estoy_vivo = False
                             proyectil.kill()
     def update(self):
@@ -98,7 +108,7 @@ class Rayo (Movimiento):             #Impacto de rayos a enemigos random
 
             if len(victimas_en_rango)!=0:
                 victima = random.choice(victimas_en_rango)
-                victima.quitar_vida(round(calculo_danio(autor,victima,self),2))  #Dañar enemigo aleatorio
+                victima.quitar_vida(calculo_danio(autor,victima,self))  #Dañar enemigo aleatorio
                 self.mostrar_rayo(autor.buscar_pos(victima))
                 self.ultimo_ataque = self.t_ahora
                 self.timepo_rayo = self.t_ahora
@@ -145,7 +155,7 @@ class ElectroTela (Movimiento):     #Area electrica que drena vida cada medio se
         if self.t_ahora - self.ultimo_ataque > self.tiempo_recarga:
             for enemigo in objetivos:
                 if pygame.sprite.collide_circle(self, enemigo):
-                    enemigo.quitar_vida(round(calculo_danio(autor,enemigo,self),2))
+                    enemigo.quitar_vida(calculo_danio(autor,enemigo,self))
             self.ultimo_ataque = self.t_ahora
 
     def subir_rango(self,nuevo_rango):
@@ -158,8 +168,38 @@ class ElectroTela (Movimiento):     #Area electrica que drena vida cada medio se
 class ColaFerrea (Movimiento):
     def __init__(self, x, y, sprite, grupo, ataque_base, tiempo_recarga, rango, tipo):
         super().__init__(x, y, sprite, grupo, ataque_base, tiempo_recarga, rango, tipo)
+        self.ataque_base*=0.8
         self.image = pygame.Surface((0,0)) #Dejamos el sprite Vacio
         self.latigazo_image = sprite
 
+        self.tiempo_latigazo = 100
+        self.ultimo_ataque = 0
+        self.latigazo = None
+        self.direccion_atq = True
+
     def atacar(self, autor, objetivos):
-        return super().atacar(autor, objetivos)
+        t_ahora = pygame.time.get_ticks()
+
+        if t_ahora - self.ultimo_ataque >= self.tiempo_recarga:
+            offset_x = -100 if autor.is_derecha else 100
+            self.direccion_atq = autor.is_derecha
+            self.latigazo = Latigazo(autor.x + offset_x, autor.y, self.latigazo_image, self.grupo)  #Desplazar/offset para que no este en el centro siguiendo a protagonista 
+            self.latigazo.rotar(autor.is_derecha)
+            self.ultimo_ataque = pygame.time.get_ticks()
+        
+        if self.latigazo is not None:    
+            if t_ahora-self.ultimo_ataque >= self.tiempo_latigazo:
+                self.latigazo.kill()
+                self.latigazo = None
+            else:
+                offset_x = -100 if self.direccion_atq else 100
+                self.latigazo.rect.center = (autor.rect.centerx + offset_x, autor.rect.centery)
+                for enemigo in objetivos:
+                    if self.latigazo.rect.colliderect(enemigo.rect):
+                            enemigo.quitar_vida(calculo_danio(autor,enemigo,self))
+
+
+#Cada cierto tiempo de recarga, creo un latigo
+#Ese latigo tiene un tiempo de vida que si no se cumple hara daño a todos los que colicionencon el 
+#Cuando se cumpla la vida el latigo muere
+            
