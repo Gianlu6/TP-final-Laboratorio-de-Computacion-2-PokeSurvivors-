@@ -72,7 +72,6 @@ class Enemigo(SerVivo):
             mostrar_texto(f"{round(self.vida)}", FUENTE, NEGRO, texto_offset_x,texto_offset_y )            #Muestra texto de la vida
 
 
-
 def spawneo_enemigos(personaje, grupo, especies_activas):
     global ultimo_spawn
     global multiplicador_stats

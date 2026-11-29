@@ -14,3 +14,12 @@ rayoATQ_sprite = pygame.transform.scale(rayoATQ_sprite_load, (100, 1000))
 
 rayito_sprite_load = pygame.image.load("recursos/Proyectil_Rayo.png").convert_alpha()
 rayito_sprite = pygame.transform.scale(rayito_sprite_load, (30, 30))
+
+#sonidos
+pygame.mixer.init()
+
+sonido_nivel = pygame.mixer.Sound("recursos/nivel.wav")
+sonido_nivel.set_volume(0.2)
+
+sonido_chispitas = pygame.mixer.Sound("recursos/disparo.wav")
+sonido_chispitas.set_volume(0.10)
