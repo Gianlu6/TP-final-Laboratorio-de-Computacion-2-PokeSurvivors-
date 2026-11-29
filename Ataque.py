@@ -6,14 +6,6 @@ from constantes import *
 
 #Base de ataques?
 #Cola férrea, ataque normal para los de tierra (látigo de VS)
-#Bola voltio: Protectil? Varita de fuego? El ataque sube en base a la velocidad
-
-#Proyectiles?
-
-#Enemigo. Ataques segun tipo (daño de contacto y proyectiles):
-#Fuego y agua: proyectiles, fuego hace mas daño, agua lanza mas proyectiles
-#Lucha, acero, roca: Daño por contacto, mínimo pero varios por segundo en lucha y acero hace mas daño pero el cooldown es mas largo
-#Tierra: daño de contacto o area con terremotos
 
 # ---------- PROYECTILES ----------
 class Proyectiles(Entidad):

@@ -1,9 +1,6 @@
 import requests
 import io
-import time
 import random
-import threading
-import queue
 import pygame
 
 from constantes import *

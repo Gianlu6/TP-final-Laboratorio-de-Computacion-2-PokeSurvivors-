@@ -169,15 +169,5 @@ def calculo_danio(emisor,destinatario,movimiento):
     cuenta = movimiento.ataque_base*(emisor.ataque/destinatario.defensa)*mult_tipo*random.uniform(0.95,1.05)
     return round(cuenta)
 
-# def calculo_danio_enemigo(emisor,destinatario,movimiento):          
-#     mult_tipo = 1  
-    
-#     #Los pokemones pueden tener mas de un tipo (maximo 2) en ese caso se multiplican entre si
-#     for poke_tipo in movimiento.tipo:
-#         mult_tipo *= poke_tipo.calcularEfectividad(destinatario.tipo)
-
-#     cuenta = movimiento.ataque_base*(emisor.ataque/destinatario.defensa)*mult_tipo*random.uniform(0.95,1.05)
-#     return cuenta
-
 
 

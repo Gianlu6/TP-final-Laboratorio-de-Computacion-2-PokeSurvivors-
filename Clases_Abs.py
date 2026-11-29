@@ -39,8 +39,7 @@ class SerVivo(Entidad):
                 self.__tipo = list(tipos)
             else:
                 self.__tipo = [tipos]
-            
-            
+
             self.__velocidad = velocidad
             self.image_original = self.image       #Necesito guardar la imagen original para que vuelva al estado normal de haberse teñido de rojo de recibir daño
             self.tiempo_danio = 0               # -> Tiempo que pasó desde que se hizo daño (MILISEGUNDOS)
