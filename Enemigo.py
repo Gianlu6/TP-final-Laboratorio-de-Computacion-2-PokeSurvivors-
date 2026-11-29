@@ -3,6 +3,7 @@ from Clases_Abs import SerVivo
 import pygame
 from constantes import *
 from sprites import *
+from Ataque import Placaje
 import random
 
 ultimo_spawn = 0
@@ -10,12 +11,13 @@ enemigos = []
 Inicio_De_Tanda = 0
 
 class Enemigo(SerVivo):
-    def __init__(self, vida_max, ataque, defensa, tipo, x, y, image, grupo, velocidad=2):
-        super().__init__(vida_max, ataque, defensa, tipo, x, y, image, grupo, velocidad)
+    def __init__(self, vida_max, ataque, defensa, tipos, x, y, image, grupo, velocidad=2):
+        super().__init__(vida_max, ataque, defensa, tipos, x, y, image, grupo, velocidad)
         self.intervalo = 500
         self.ultimo_chequeo = 0
         self.objetivo = (x, y)
         self.vida = vida_max        #Esto fue privatizado y convertido con @property en la clase SerVivo
+        self.movimiento = Placaje(self.x, self.y, pygame.Surface((0,0)), grupo, self.ataque,500,0,self.tipo)
 
         #Forzar la forma de la hitbox acorde a la imagen sprite recibido 
         #Como la colicion esta basada en el atributo self.rect este solo acepta formas rectangulares
@@ -27,8 +29,7 @@ class Enemigo(SerVivo):
             self.rect.center = (x,y)    
 
     def atacar(self,objetivo):
-        if self.rect.colliderect(objetivo.rect):
-            objetivo.quitar_vida(self.ataque)
+        self.movimiento.atacar(self, [objetivo])
 
     def avanzar(self, Personaje):
         ahora = pygame.time.get_ticks() #devuelve cuantos segundos pasaron desde pygame.init()

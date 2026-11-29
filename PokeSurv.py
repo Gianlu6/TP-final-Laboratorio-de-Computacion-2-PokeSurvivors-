@@ -67,7 +67,7 @@ def nueva_partida():
     contador_muertes = 0
     enemigos.clear()
     camara_grupo = GrupoCamara("recursos/pasto.jpg")
-    prota = Personaje(1000, 55, 40, 'electric', WIDTH//2, HEIGHT//2,
+    prota = Personaje(1000, 55, 40, ELECTRICO, WIDTH//2, HEIGHT//2,
                       prota_sprite, camara_grupo, 1, VELOCIDAD_PERSONAJE)
     barra_prota = BarraVida(100, 600, 300, 50, prota.vida_max)
             

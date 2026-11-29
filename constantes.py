@@ -6,6 +6,37 @@ from itertools import combinations
 
 pygame.font.init()
 
+class Tipo():
+    def __init__(self,nombre,inmune,atq_poco_eficaz,muy_eficaz):
+        self.__nombre = nombre
+        self.__inmune = inmune
+        self.__atq_poco_eficaz = atq_poco_eficaz
+        self.__atq_muy_eficaz = muy_eficaz
+    @property
+    def nombre (self):
+        return self.__nombre
+    @property
+    def inmune (self):
+        return self.__inmune
+    @property
+    def atq_poco_eficaz (self):
+        return self.__atq_poco_eficaz
+    @property
+    def atq_muy_eficaz (self):
+        return self.__atq_muy_eficaz
+
+    #Recibe el tipo de pokemon que es el target y devuelve la eficiencia de su ataque
+    def calcularEfectividad(self, tipoObjetivo):
+        if tipoObjetivo.nombre in self.inmune:
+            return float(0.0)
+        elif tipoObjetivo.nombre in self.atq_poco_eficaz:
+            return float(0.5)
+        elif tipoObjetivo.nombre in self.__atq_muy_eficaz:
+            return float(2.0)
+        else:
+            return float(1.0)
+
+
 WIDTH, HEIGHT = 1080, 720    #Resolucion de ventana
 VELOCIDAD_PERSONAJE = 3.50
 
@@ -96,38 +127,57 @@ def distancia_entre_puntos(a,b):
     dif_y = a[1] - b[1]
     return math.hypot(dif_x, dif_y)
 
+
+#Todas las interacciones de daño almacenadas en una clase tipo instanciada 18 veces por cada tipo existente
+#Cada "tipo" es en realidad un objeto/clase con su informacion de debilidad y fortaleza
+ELECTRICO = Tipo('electric',['ground'],['electric','flying','steel'],['water','flying'])
+NORMAL = Tipo('normal', ['ghost'], ['rock', 'steel'], [])
+FUEGO = Tipo('fire', [], ['fire', 'water', 'rock', 'dragon'], ['grass', 'ice', 'bug', 'steel'])
+AGUA = Tipo('water', [], ['water', 'grass', 'dragon'], ['fire', 'ground', 'rock'])
+PASTO = Tipo('grass', [], ['fire', 'grass', 'poison', 'flying', 'bug', 'dragon', 'steel'], ['water', 'ground', 'rock'])
+HIELO = Tipo('ice', [], ['fire', 'water', 'ice', 'steel'], ['grass', 'ground', 'flying', 'dragon'])
+LUCHA = Tipo('fighting', ['ghost'], ['poison', 'flying', 'psychic', 'bug', 'fairy'], ['normal', 'ice', 'rock', 'dark', 'steel'])
+VENENO = Tipo('poison', ['steel'], ['poison', 'ground', 'rock', 'ghost'], ['grass', 'fairy'])
+TIERRA = Tipo('ground', ['flying'], ['grass', 'bug'], ['fire', 'electric', 'poison', 'rock', 'steel'])
+VOLADOR = Tipo('flying', [], ['electric', 'rock', 'steel'], ['grass', 'fighting', 'bug'])
+PSIQUICO = Tipo('psychic', ['dark'], ['psychic', 'steel'], ['fighting', 'poison'])
+BICHO = Tipo('bug', [], ['fire', 'fighting', 'poison', 'flying', 'ghost', 'steel', 'fairy'], ['grass', 'psychic', 'dark'])
+ROCA = Tipo('rock', [], ['fighting', 'ground', 'steel'], ['fire', 'ice', 'flying', 'bug'])
+FANTASMA = Tipo('ghost', ['normal'], ['dark'], ['psychic', 'ghost'])
+DRAGON = Tipo('dragon', ['fairy'], ['steel'], ['dragon'])
+OSCURIDAD = Tipo('dark', [], ['fighting', 'dark', 'fairy'], ['psychic', 'ghost'])
+ACERO = Tipo('steel', [], ['fire', 'water', 'electric', 'steel'], ['ice', 'rock', 'fairy'])
+HADA = Tipo('fairy', [], ['fire', 'poison', 'steel'], ['fighting', 'dragon', 'dark'])
+
+TODOS_LOS_TIPOS = [ELECTRICO,NORMAL,FUEGO,AGUA,PASTO,HIELO,LUCHA,VENENO,TIERRA,VOLADOR,PSIQUICO,BICHO,ROCA,FANTASMA,DRAGON,OSCURIDAD,ACERO,HADA]
+TODOS_LOS_NOMBRES = {t.nombre: t for t in TODOS_LOS_TIPOS}  #Diccionario con exrecion generadora
+
 #Recibe varios parametros y retorna el calculo de danio a aplicar a la vida. Recibe referencia de las entidades
-def calculo_danio(emisor,destinatario,ataque_movimiento,tipo_movimiento):
-    mult_tipo=1
-    if tipo_movimiento == 'electric':       #Si Pikachu ataca
-        if destinatario.tipo=='ground':
-            mult_tipo = 0
-        elif destinatario.tipo=='water' or destinatario.tipo=='flying':
-            mult_tipo = 2
-        elif destinatario.tipo=='dragon' or destinatario.tipo=='electric' or destinatario.tipo=='grass':
-            mult_tipo = 0.5
-    if destinatario.tipo == 'electric':     #Si atacan a Pikachu
-        if emisor.tipo == 'ground':
-            mult_tipo = 2
-        elif emisor.tipo == 'electric' or emisor.tipo == 'flying' or emisor.tipo == 'steel':
-            mult_tipo = 0.5
-    cuenta = ataque_movimiento*(emisor.ataque/destinatario.defensa)*mult_tipo*random.uniform(0.95,1.05)
-    return cuenta
+def calculo_danio(emisor,destinatario,movimiento):          
+    mult_tipo = 1  
 
-#La multiplicacion de daño que hace Pikachu segun tipo electrico:
-# x0 si el enemigo es Tierra (Inmune)
-# x2 si es Agua o Volador (debil a la electricidad)
-# x0.5 a Dragon, Eléctrico o planta
-# x1 al resto de los tipos
+    
+    #Los pokemones pueden tener mas de un tipo (maximo 2) en ese caso se multiplican entre si
+    for poke_tipo in movimiento.tipo:
+        if isinstance(poke_tipo,str):   #Forzado absoluto si quedo algun tipo como string suelto que no se pueda recorrer
+            poke_tipo = TODOS_LOS_NOMBRES[poke_tipo]
+        for target_tipo in destinatario.tipo:
+            if isinstance(target_tipo,str):
+                target_tipo = TODOS_LOS_NOMBRES[target_tipo]
+            mult_tipo *= poke_tipo.calcularEfectividad(target_tipo)
 
-#La multiplicacion del ataque del enemigo hacia Pikachu tipo electrico
-# x2 de daño si lo ataca un tipo Tierra
-# x0.5 electrico, volador, acero
-# x1 el resto
+    cuenta = movimiento.ataque_base*(emisor.ataque/destinatario.defensa)*mult_tipo*random.uniform(0.95,1.05)
+    return round(cuenta)
 
-#Pikachu para pelear con los elementos inmunes como la tierra puede adquirir ataques del tipo normal:
-# x 0.5 De daño a roca y acero
-# x 0 De daño a tipo Fantasma
-# x1 En el resto
+# def calculo_danio_enemigo(emisor,destinatario,movimiento):          
+#     mult_tipo = 1  
+    
+#     #Los pokemones pueden tener mas de un tipo (maximo 2) en ese caso se multiplican entre si
+#     for poke_tipo in movimiento.tipo:
+#         mult_tipo *= poke_tipo.calcularEfectividad(destinatario.tipo)
 
-#Cola Ferrea es de acero
+#     cuenta = movimiento.ataque_base*(emisor.ataque/destinatario.defensa)*mult_tipo*random.uniform(0.95,1.05)
+#     return cuenta
+
+
+
