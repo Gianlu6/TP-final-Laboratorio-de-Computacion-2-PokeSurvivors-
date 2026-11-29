@@ -3,26 +3,35 @@ from Clases_Abs import SerVivo
 import pygame
 from constantes import *
 from sprites import *
+from Ataque import Placaje
 import random
 
 ultimo_spawn = 0
 enemigos = []
-Inicio_De_Tanda = 0
-vida_enemigo = 100
-ataque_enemigo = 10
+maximo_enemigos = 30
+tiempo_entre_enemigos = 1000
+multiplicador_stats = 1
 
 class Enemigo(SerVivo):
-    def __init__(self, vida_max, ataque, defensa, tipo, x, y, image, grupo, velocidad=2):
-        super().__init__(vida_max, ataque, defensa, tipo, x, y, image, grupo, velocidad)
+    def __init__(self, vida_max, ataque, defensa, tipos, x, y, image, grupo, velocidad=2):
+        super().__init__(vida_max, ataque, defensa, tipos, x, y, image, grupo, velocidad)
         self.intervalo = 500
         self.ultimo_chequeo = 0
         self.objetivo = (x, y)
         self.vida = vida_max        #Esto fue privatizado y convertido con @property en la clase SerVivo
-        
-        
+        self.movimiento = Placaje(self.x, self.y, pygame.Surface((0,0)), grupo, self.ataque,500,0,self.tipo)
+
+        #Forzar la forma de la hitbox acorde a la imagen sprite recibido 
+        #Como la colicion esta basada en el atributo self.rect este solo acepta formas rectangulares
+        #Basadas en la resolucion total de la imagen, sin tener en cuenta su transparencia
+        self.mask = pygame.mask.from_surface(self.image)    #Extraigo el alfa
+        self.rect_lista = self.mask.get_bounding_rects()    #Transformo el alfa en cuadraditos chiquitos
+        if self.rect_lista: #Si no esta vacio...
+            self.rect = self.rect_lista[0].unionall(self.rect_lista[1:])    #Le asigno a self.rect esos rectangulos chicos unificados
+            self.rect.center = (x,y)    
+
     def atacar(self,objetivo):
-        if self.rect.colliderect(objetivo.rect):
-            objetivo.quitar_vida(self.ataque)
+        self.movimiento.atacar(self, [objetivo])
 
     def avanzar(self, Personaje):
         ahora = pygame.time.get_ticks() #devuelve cuantos segundos pasaron desde pygame.init()
@@ -60,48 +69,44 @@ class Enemigo(SerVivo):
 
             texto_offset_x = self.x - offset.x - (self.image.get_width()//2)
             texto_offset_y = self.y - offset.y + 10        
-            mostrar_texto(f"{self.vida}", FUENTE, NEGRO, texto_offset_x,texto_offset_y )            #Muestra texto de la vida
+            mostrar_texto(f"{round(self.vida)}", FUENTE, NEGRO, texto_offset_x,texto_offset_y )            #Muestra texto de la vida
 
 
-
-def actualizar_tanda_enemigos():
-    global vida_enemigo, ataque_enemigo
-    vida_enemigo += 25
-    ataque_enemigo += 5
-
-def reiniciar_tandas():
-    global Inicio_De_Tanda, vida_enemigo, ataque_enemigo
-    Inicio_De_Tanda = pygame.time.get_ticks()
-    vida_enemigo = 100
-    ataque_enemigo = 10
-
-def spawneo_enemigos(personaje, grupo):
+def spawneo_enemigos(personaje, grupo, especies_activas):
     global ultimo_spawn
-    global Inicio_De_Tanda
-    tiempo_de_Tanda = pygame.time.get_ticks()
-    if tiempo_de_Tanda - Inicio_De_Tanda > 60000:    #¿Paso un minuto?    
-        actualizar_tanda_enemigos()
-        Inicio_De_Tanda = tiempo_de_Tanda
-    else:
-        ahora = pygame.time.get_ticks()
-        
-        if len (enemigos) < 15 and ahora - ultimo_spawn >= 1000:
-            ultimo_spawn = ahora
+    global multiplicador_stats
+    global tiempo_entre_enemigos
+    global maximo_enemigos
+    
+    ahora = pygame.time.get_ticks()
+    
+    if len (enemigos) < maximo_enemigos and ahora - ultimo_spawn >= tiempo_entre_enemigos:
+        ultimo_spawn = ahora
 
-            #Spawn en un radio alrededor del personaje
-            radio_minimo = (WIDTH//2)+50    #Menos de 50 pixeles del personaje no spawnean
-            radio_maximo = (WIDTH//2)+250   #Mas de 250 pixeles del persojane no spawnean
-            angulo= random.uniform(0, 360)  
-            dist = random.uniform(radio_minimo,radio_maximo)
+        #Spawn en un radio alrededor del personaje
+        radio_minimo = (WIDTH//2)+50    #Menos de 50 pixeles del personaje no spawnean
+        radio_maximo = (WIDTH//2)+250   #Mas de 250 pixeles del persojane no spawnean
+        angulo= random.uniform(0, 360)  
+        dist = random.uniform(radio_minimo,radio_maximo)
 
-            # Vector con angulo y distancia random
-            desplazamiento_spawn = pygame.math.Vector2(0,-1).rotate(angulo)*dist
-            x = int(personaje.x + desplazamiento_spawn.x)       #Podes acceder a la pocicion de un vector llamando ".x", ".y"
-            y = int(personaje.y + desplazamiento_spawn.y)   
-            
-            enemigos.append(Enemigo(vida_enemigo, ataque_enemigo, 50, 'normal', x, y, malo_sprite, grupo))
+        # Vector con angulo y distancia random
+        desplazamiento_spawn = pygame.math.Vector2(0,-1).rotate(angulo)*dist
+        x = int(personaje.x + desplazamiento_spawn.x)       #Podes acceder a la pocicion de un vector llamando ".x", ".y"
+        y = int(personaje.y + desplazamiento_spawn.y)   
 
-        for enemigo in enemigos:
-            enemigo.avanzar(personaje)
-            colision_empuje(enemigo,personaje)
-        colision_todos(enemigos)
+        especie_elegida = random.choice(especies_activas)       #Random choise elige elemento al azar de un iterable
+        enemigos.append(Enemigo(int(especie_elegida['vida']*multiplicador_stats), int(especie_elegida['ataque']*multiplicador_stats), int(especie_elegida['defensa']), especie_elegida['tipo'], x, y, especie_elegida['sprite_final'], grupo))
+
+    for enemigo in enemigos:
+        enemigo.avanzar(personaje)
+        colision_empuje(enemigo,personaje)
+    colision_todos(enemigos)
+
+
+def aumento_De_dificultad():
+    global maximo_enemigos
+    global tiempo_entre_enemigos
+    global multiplicador_stats
+    maximo_enemigos+= int(maximo_enemigos*1.5)
+    tiempo_entre_enemigos = int(tiempo_entre_enemigos*0.5)
+    multiplicador_stats += 0.3      #Defensa, daño y vida suben un 30%
