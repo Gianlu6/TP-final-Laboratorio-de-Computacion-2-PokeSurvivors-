@@ -17,6 +17,7 @@ from Llamada_Api import *
 juego_pausado = False
 contador_muertes = 0
 
+
 #cargar imagen de menu
 menu_start = pygame.image.load("sprites/menu_start.png").convert_alpha()
 menu_quit = pygame.image.load("sprites/menu_quit.png").convert_alpha()
@@ -79,7 +80,7 @@ def jugar():
     #Se inician el hilo secundario
     hilo1 = threading.Thread(target=hilo_oleada,args=(cola_main,evento_terminador),daemon=True)
     hilo1.start()
-    pokemones_actuales = []
+    ultimo_nivel = 0
     ejecutando = True
 
     #Cargar los pokemones iniciales y sus sprites:
@@ -173,6 +174,11 @@ def jugar():
                     contador_muertes += 1
                     prota.ganar_xp(25)
             enemigos[:] = [e for e in enemigos if e.estoy_vivo]
+
+            #Aumento de dificultad cada 5 niveles
+            if prota.nivel%5 == 0 and prota.nivel != ultimo_nivel:
+                aumento_De_dificultad()              
+                ultimo_nivel = prota.nivel
     
             if prota.vida <= 0:
                 return                      # murió: vuelve a main()

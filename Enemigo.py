@@ -8,7 +8,8 @@ import random
 
 ultimo_spawn = 0
 enemigos = []
-Inicio_De_Tanda = 0
+maximo_enemigos = 30
+tiempo_entre_enemigos = 1000
 
 class Enemigo(SerVivo):
     def __init__(self, vida_max, ataque, defensa, tipos, x, y, image, grupo, velocidad=2):
@@ -75,7 +76,7 @@ def spawneo_enemigos(personaje, grupo, especies_activas):
     global ultimo_spawn
     ahora = pygame.time.get_ticks()
     
-    if len (enemigos) < 50 and ahora - ultimo_spawn >= 300:
+    if len (enemigos) < 30 and ahora - ultimo_spawn >= 1000:
         ultimo_spawn = ahora
 
         #Spawn en un radio alrededor del personaje
@@ -96,3 +97,10 @@ def spawneo_enemigos(personaje, grupo, especies_activas):
         enemigo.avanzar(personaje)
         colision_empuje(enemigo,personaje)
     colision_todos(enemigos)
+
+
+def aumento_De_dificultad():
+    global maximo_enemigos
+    global tiempo_entre_enemigos
+    maximo_enemigos+= int(maximo_enemigos*1.5)
+    tiempo_entre_enemigos = int(tiempo_entre_enemigos/2)

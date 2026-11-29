@@ -28,7 +28,7 @@ class Personaje(SerVivo):
         self.inventario = [ElectroTela(self.x, self.y, electroTela_sprite, grupo, self.ataque,500,self.rango,ELECTRICO),
                            Placaje(self.x, self.y, pygame.Surface((0,0)), grupo, self.ataque,500,0,NORMAL),
                            Rayo(x,y,rayoATQ_sprite,grupo,self.ataque,800,1,ELECTRICO), 
-                           Chispitas(self.x, self.y,rayito_sprite,self.grupo,self.ataque,500,600,ELECTRICO,self.velocidad)]
+                           Chispitas(self.x, self.y,rayito_sprite,self.grupo,self.ataque,500,400,ELECTRICO,self.velocidad)]
 
 
     #Cuando personaje ataca itera los ataques que tiene y llama el metodo atacar
