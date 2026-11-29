@@ -153,3 +153,13 @@ class ElectroTela (Movimiento):     #Area electrica que drena vida cada medio se
         self.image = pygame.transform.smoothscale(self.image, (200*self.rango, 200*self.rango))
         self.rect = self.image.get_rect(center=(self.x,self.y))
         self.radius = self.radio_inicial*self.rango
+
+
+class ColaFerrea (Movimiento):
+    def __init__(self, x, y, sprite, grupo, ataque_base, tiempo_recarga, rango, tipo):
+        super().__init__(x, y, sprite, grupo, ataque_base, tiempo_recarga, rango, tipo)
+        self.image = pygame.Surface((0,0)) #Dejamos el sprite Vacio
+        self.latigazo_image = sprite
+
+    def atacar(self, autor, objetivos):
+        return super().atacar(autor, objetivos)
