@@ -198,6 +198,9 @@ class ColaFerrea (Movimiento):
                     if self.latigazo.rect.colliderect(enemigo.rect):
                             enemigo.quitar_vida(calculo_danio(autor,enemigo,self))
 
+    def bajar_tiempo_recarga(self,valor,invulnerabilidad):
+        if self.tiempo_recarga-valor>invulnerabilidad and self.tiempo_recarga-valor > self.tiempo_latigazo: #->Invulnerabilidad fija en todo SerVivo  
+            self.tiempo_recarga-=valor
 
 #Cada cierto tiempo de recarga, creo un latigo
 #Ese latigo tiene un tiempo de vida que si no se cumple hara daño a todos los que colicionencon el 

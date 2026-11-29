@@ -16,4 +16,4 @@ rayito_sprite_load = pygame.image.load("recursos/Proyectil_Rayo.png").convert_al
 rayito_sprite = pygame.transform.scale(rayito_sprite_load, (30, 30))
 
 colaferrea_sprite_load = pygame.image.load("recursos/ColaFerrea.png").convert_alpha()
-colaferrea_sprite = pygame.transform.scale(colaferrea_sprite_load, (100, 100))
+colaferrea_sprite = pygame.transform.scale(colaferrea_sprite_load, (150, 150))

@@ -8,7 +8,6 @@ from constantes import *
 #Los datos de pokemon descargados en la API se guardan en un diccionario para ahorrar tiempo de carga cuando toca de nuevo el pokemon o se reinicia la partida
 Cache_pokemons = {} 
 
-
 #Funcion que obtiene los datos de la API
 def obtener_pokemon(id):
     id_sorteo = id
