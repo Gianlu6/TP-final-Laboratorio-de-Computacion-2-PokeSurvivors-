@@ -27,7 +27,7 @@ class Personaje(SerVivo):
         #Instancia de los ataques
         self.inventario = [ElectroTela(self.x, self.y, electroTela_sprite, grupo, self.ataque,500,self.rango,ELECTRICO),
                            Placaje(self.x, self.y, pygame.Surface((0,0)), grupo, self.ataque,500,0,NORMAL),
-                           Rayo(x,y,rayoATQ_sprite,grupo,self.ataque*0.2,500,1,ELECTRICO), 
+                           Rayo(x,y,rayoATQ_sprite,grupo,self.ataque,800,1,ELECTRICO), 
                            Chispitas(self.x, self.y,rayito_sprite,self.grupo,self.ataque,500,600,ELECTRICO,self.velocidad)]
         #self.inventario = []
 
@@ -52,8 +52,10 @@ class Personaje(SerVivo):
             self.xp_max*=1.5        #Cada nivel alcanzado cuesta un 50% mas que el anterior
             for movimiento in self.inventario:
                 movimiento.ataque_base *= 1.5
-                # if hasattr (movimiento,"subir_rango"):
-                #     movimiento.subir_rango(1.3)
+                if hasattr (movimiento,"subir_rango"):
+                    movimiento.subir_rango(0.05)
+                if hasattr(movimiento,"bajar_tiempo_recarga"):
+                    movimiento.bajar_tiempo_recarga(50,self.invulnerabilidad)
 
     #Por temas de prioridad y orden cronologico de dibujado uso del update para forzar la modificacion de la direccion de la imagen
     def update(self):

@@ -32,7 +32,6 @@ class SerVivo(Entidad):
             self.__vida = vida_max 
             self.__ataque = ataque
             self.__defensa = defensa
-            #self.__tipo = tipos
             self.grupo = grupo
 
             #Casteo de lista para poder iterar en un for ya sea que tenga un tipo o dos

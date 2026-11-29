@@ -88,6 +88,7 @@ class Chispitas (Movimiento):
 class Rayo (Movimiento):             #Impacto de rayos a enemigos random
     def __init__(self, x, y, sprite, grupo, ataque_base, tiempo_recarga, rango, tipo):
         super().__init__(x, y, sprite, grupo, ataque_base, tiempo_recarga, rango, tipo)
+        self.ataque_base*=0.2 
         self.ultimo_ataque = 0
         self.image = pygame.Surface((0,0)) #Dejamos el sprite Vacio
         self.rayo_image = sprite
@@ -109,7 +110,10 @@ class Rayo (Movimiento):             #Impacto de rayos a enemigos random
                 self.mostrar_rayo(autor.buscar_pos(victima))
                 self.ultimo_ataque = self.t_ahora
                 self.timepo_rayo = self.t_ahora
-        
+
+    def bajar_tiempo_recarga(self,valor,invulnerabilidad):
+        if self.tiempo_recarga-valor>invulnerabilidad: #->Invulnerabilidad fija en todo SerVivo  
+            self.tiempo_recarga-=valor
 
     def mostrar_rayo(self,pos):
         self.image = self.rayo_image           #Mostrar sprite de rayo
@@ -139,7 +143,8 @@ class ElectroTela (Movimiento):     #Area electrica que drena vida cada medio se
         super().__init__(x, y, sprite, grupo, ataque_base, tiempo_recarga,rango, tipo)
         self.image = pygame.transform.scale_by(self.image,self.rango)
         self.rect = self.image.get_rect(center=(x, y))
-        self.radius = self.rect.width //2.5 #Creacion de colicion circular
+        self.radio_inicial = self.rect.width // 2.5
+        self.radius = self.radio_inicial      #Creacion de colicion circular
         self.ataque_base = ataque_base*0.3              #Balance de arma para que no tome lineal el ataque del personaje
         self.ultimo_ataque = 0
     
@@ -153,6 +158,6 @@ class ElectroTela (Movimiento):     #Area electrica que drena vida cada medio se
 
     def subir_rango(self,nuevo_rango):
         self.rango+=nuevo_rango
-        self.image = pygame.transform.smoothscale(self.image, (200*nuevo_rango, 200*nuevo_rango))
+        self.image = pygame.transform.smoothscale(self.image, (200*self.rango, 200*self.rango))
         self.rect = self.image.get_rect(center=(self.x,self.y))
-        self.radius = self.radius*nuevo_rango
+        self.radius = self.radio_inicial*self.rango
