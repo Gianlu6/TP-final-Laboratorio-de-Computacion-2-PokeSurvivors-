@@ -63,6 +63,7 @@ class Chispitas (Movimiento):
                 #Disparo a enemigo
                 if victima is not None:
                     self.proyectiles.append(Proyectiles(autor.x, autor.y,self.sprite_original,autor.grupo,victima,self.velocidad))
+                    sonido_chispitas.play()
                     self.tiempo_disparo = pygame.time.get_ticks()
        
         #Movimiento constante de proyectiles

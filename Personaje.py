@@ -42,6 +42,7 @@ class Personaje(SerVivo):
             self.nivel += 1
             self.xp_max = int(self.xp_max * 1.2)
             self.vida_max += 5
+            sonido_nivel.play()
             for movimiento in self.inventario:
                 movimiento.ataque_base += 2
 
