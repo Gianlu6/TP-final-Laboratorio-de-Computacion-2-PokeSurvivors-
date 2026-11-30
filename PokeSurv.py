@@ -18,6 +18,7 @@ from Items import Item, soltar_item     #Importo solo lo que uso de Items
 juego_pausado = False
 contador_muertes = 0
 items = []          #Lista con los items que estan tirados en el mapa
+PUNTOS_POR_KILL = 5
 
 #cargar imagen de menu
 menu_start = pygame.image.load("sprites/menu_start.png").convert_alpha()
@@ -173,6 +174,7 @@ def jugar():
             for e in enemigos:
                 if not e.estoy_vivo:
                     contador_muertes += 1
+                    prota.puntos += PUNTOS_POR_KILL
                     prota.ganar_xp(25)
                     item_soltado = soltar_item(e.x, e.y, camara_grupo)     #El decorador decide si suelta algo o devuelve None
                     if item_soltado is not None:
