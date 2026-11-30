@@ -68,6 +68,7 @@ def nueva_partida():
     reiniciar_arboles()
     contador_muertes = 0
     enemigos.clear()
+    reiniciar_dificultad()
     items.clear()               #Vacio los items de la partida anterior. Con clear no hace falta global porque modifico la lista, no la reasigno
     Item.reiniciar_contador()
     camara_grupo = GrupoCamara("recursos/pasto.jpg")
@@ -79,8 +80,6 @@ def jugar():
     global juego_pausado, contador_muertes, evento_terminador
     global spawn_activo
 
-    print(threading.active_count())
-    
     #Se inician el hilo secundario
     evento_terminador = threading.Event()
     hilo1 = threading.Thread(target=hilo_oleada,args=(cola_main,evento_terminador),daemon=True)

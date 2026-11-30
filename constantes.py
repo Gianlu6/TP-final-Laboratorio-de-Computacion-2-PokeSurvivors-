@@ -60,6 +60,11 @@ COEFICIENTE_ESCALA = 0.3
 
 PUNTOS_POR_KILL = 5
 
+MAXIMO_ENEMIGOS_INICIAL = 30
+TIEMPO_SPAWN_INICIAL = 1000
+MAXIMO_ENEMIGOS_TOPE = 150
+TIEMPO_SPAWN_MINIMO = 150
+
 def mostrar_texto(texto, fuente, color, x, y):
     img = fuente.render(texto, True, color)
     VENTANA.blit(img, (x, y))
