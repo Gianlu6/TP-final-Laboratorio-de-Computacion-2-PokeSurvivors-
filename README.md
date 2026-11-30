@@ -85,13 +85,3 @@ python PokeSurv.py
 | `constantes.py` | Configuración, colores, fuentes, tabla de tipos, colisiones y cálculo de daño |
 | `BarraVida.py`, `Boton.py`, `sprites.py` | HUD, botones, carga de sprites y sonidos |
 
----
-
-## Integrantes
-
-| Integrante | Aportes principales |
-|---|---|
-| _completar_ | _completar_ |
-| _completar_ | _completar_ |
-| _completar_ | _completar_ |
-| _completar_ | Ítems (clase abstracta, decorador `con_probabilidad`), generador `sortear_ids`, excepción `PokeAPIError` y cache, Game Over, corrección de hilos acumulados y de la dificultad entre partidas |
