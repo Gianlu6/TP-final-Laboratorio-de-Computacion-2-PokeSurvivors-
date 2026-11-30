@@ -11,7 +11,7 @@ class Item(Entidad):
     recolectados = 0        #Atributo de clase, cuento cuantos items se agarraron en la partida
 
     def __init__(self, x, y, grupo):
-        super().__init__(x, y, Item.crear_sprite(self.COLOR), grupo)
+        super().__init__(x, y, Item.cargar_sprite(self.RUTA_SPRITE, self.COLOR), grupo)
 
     #Lo uso para poner el contador en cero cuando arranca una partida nueva
     @classmethod
@@ -37,11 +37,20 @@ class Item(Entidad):
         pygame.draw.circle(superficie, color, (15, 15), 15)
         return superficie
 
+    @staticmethod 
+    def cargar_sprite(ruta, color):
+        try:
+            superficie = pygame.image.load(ruta).convert_alpha()
+            #superficie.fill(color, special_flags=pygame.BLEND_RGBA_MULT)
+        except FileNotFoundError:
+            return Item.crear_sprite(color)
+        return superficie
 
 #La baya cura vida
 class Baya(Item):
     CURACION = 50
     COLOR = constantes.ROJO
+    RUTA_SPRITE = "sprites/oran_berry.png"
 
     def aplicar_efecto(self, personaje):
         personaje.curar_vida(self.CURACION)
@@ -51,6 +60,7 @@ class Baya(Item):
 class CarameloRaro(Item):
     CANTIDAD = 50
     COLOR = constantes.VERDE
+    RUTA_SPRITE = "sprites/rare_candy.png"
 
     def aplicar_efecto(self, personaje):
         personaje.ganar_xp(self.CANTIDAD)
@@ -60,6 +70,7 @@ class CarameloRaro(Item):
 class Moneda(Item):
     PUNTOS = 10
     COLOR = constantes.AMARILLO
+    RUTA_SPRITE = "sprites/amulet_coin.png"
     
     def aplicar_efecto(self, personaje):
         personaje.puntos += self.PUNTOS
