@@ -9,6 +9,7 @@ class Entidad(pygame.sprite.Sprite, ABC):
         super().__init__(grupo)
         self.x = x
         self.y = y
+        self.grupo = grupo
         #Atributos específicos de la clase tipo pygame Sprite:
         self.image = sprite
         self.rect = self.image.get_rect (center=(x,y))
@@ -32,7 +33,6 @@ class SerVivo(Entidad):
             self.__vida = vida_max 
             self.__ataque = ataque
             self.__defensa = defensa
-            self.grupo = grupo
 
             #Casteo de lista para poder iterar en un for ya sea que tenga un tipo o dos
             if isinstance (tipos,(list,tuple)):

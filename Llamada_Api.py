@@ -8,6 +8,8 @@ from constantes import *
 #Los datos de pokemon descargados en la API se guardan en un diccionario para ahorrar tiempo de carga cuando toca de nuevo el pokemon o se reinicia la partida
 Cache_pokemons = {} 
 
+class PokeAPIError(Exception): #Excepcion propia: la lanzo cuando la API responde pero con un codigo distinto de 200
+    pass
 
 #Funcion que obtiene los datos de la API
 def obtener_pokemon(id):
@@ -16,7 +18,8 @@ def obtener_pokemon(id):
         return Cache_pokemons[id_sorteo]
     try:
         req = requests.get(f"https://pokeapi.co/api/v2/pokemon/{id_sorteo}", timeout=5)
-        req.raise_for_status()
+        if req.status_code != 200:
+            raise PokeAPIError(f"Error en la respuesta de la API para el id {id_sorteo}: {req.status_code}")
         dicc = req.json()
 
         #Extraccion de tipos de la API (tiene muchas vueltas y puede ser maximo 2 tipos el pokemon)
@@ -44,11 +47,30 @@ def obtener_pokemon(id):
         #Como el metodo .convert_alpha() NO es thread safe entonces se aplicara mas adelante
         #NOTA: Pygame gráfico en general NO es thread safe
 
+        Cache_pokemons[id_sorteo] = poke_dato # Lo agrego para que la proxima vez que toque el mismo pokemon no haga otra llamada a la API
+
         return poke_dato
     
-    except Exception as e:  #Exepsion ya sea de timeout o de HTTP response status
-        print(f"Error tipo {e}")
+    except requests.exceptions.Timeout as e:
+        print(f"Timeout al obtener datos del pokemon con id {id_sorteo}: {e}")
         return None
+    except requests.exceptions.ConnectionError as e:
+        print(f"Error de conexion al obtener datos del pokemon con id {id_sorteo}: {e}")
+        return None
+    except requests.exceptions.HTTPError as e:
+        print(f"Error HTTP al obtener datos del pokemon con id {id_sorteo}: {e}")
+        return None
+    except PokeAPIError as e:
+        print(f"Error de API para el id {id_sorteo}: {e}")
+        return None
+    except Exception as e:
+        print(f"Error inesperado al obtener datos del pokemon con id {id_sorteo}: {e}")
+        return None
+
+
+def sortear_ids(cantidad):
+    for i in range(cantidad):
+        yield random.randint(1,151)  #Sorteo de IDs de pokemon entre 1 y 151
 
 
 #Funcion target del hilo. Administra las llamadas con una queue
@@ -57,8 +79,8 @@ def hilo_oleada(cola_datos, evento_terminacion):
         
         if evento_terminacion.is_set():     #Vuelve a preguntar si el juego termino por si en la pausa lo quitaste
             return
-        
-        ids_tanda = [random.randint(1,151) for i in range (5)]      # Sorteo de 5 IDs
+            
+        ids_tanda = sortear_ids(5) # Sorteo de 5 IDs
         nueva_tanda = []
 
         for p in ids_tanda:

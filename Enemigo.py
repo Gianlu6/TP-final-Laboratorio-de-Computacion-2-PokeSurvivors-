@@ -8,8 +8,8 @@ import random
 
 ultimo_spawn = 0
 enemigos = []
-maximo_enemigos = 30
-tiempo_entre_enemigos = 1000
+maximo_enemigos = MAXIMO_ENEMIGOS_INICIAL
+tiempo_entre_enemigos = TIEMPO_SPAWN_INICIAL
 multiplicador_stats = 1
 
 class Enemigo(SerVivo):
@@ -95,7 +95,18 @@ def spawneo_enemigos(personaje, grupo, especies_activas):
         y = int(personaje.y + desplazamiento_spawn.y)   
 
         especie_elegida = random.choice(especies_activas)       #Random choise elige elemento al azar de un iterable
-        enemigos.append(Enemigo(int(especie_elegida['vida']*multiplicador_stats), int(especie_elegida['ataque']*multiplicador_stats), int(especie_elegida['defensa']), especie_elegida['tipo'], x, y, especie_elegida['sprite_final'], grupo))
+        enemigos.append(
+                        Enemigo(
+                                int(especie_elegida['vida']*multiplicador_stats), 
+                                int(especie_elegida['ataque']*multiplicador_stats), 
+                                int(especie_elegida['defensa']*multiplicador_stats), 
+                                especie_elegida['tipo'], 
+                                x, 
+                                y, 
+                                especie_elegida['sprite_final'], 
+                                grupo
+                                )
+                        )
 
     for enemigo in enemigos:
         enemigo.avanzar(personaje)
@@ -107,6 +118,14 @@ def aumento_De_dificultad():
     global maximo_enemigos
     global tiempo_entre_enemigos
     global multiplicador_stats
-    maximo_enemigos+= int(maximo_enemigos*1.5)
-    tiempo_entre_enemigos = int(tiempo_entre_enemigos*0.5)
+    maximo_enemigos = min(int(maximo_enemigos*1.5), MAXIMO_ENEMIGOS_TOPE)
+    tiempo_entre_enemigos = max(int(tiempo_entre_enemigos*0.5), TIEMPO_SPAWN_MINIMO)
     multiplicador_stats += 0.3      #Defensa, daño y vida suben un 30%
+
+def reiniciar_dificultad():
+    global maximo_enemigos, ultimo_spawn, tiempo_entre_enemigos, multiplicador_stats
+    
+    maximo_enemigos = MAXIMO_ENEMIGOS_INICIAL
+    tiempo_entre_enemigos = TIEMPO_SPAWN_INICIAL
+    multiplicador_stats = 1
+    ultimo_spawn = 0
