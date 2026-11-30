@@ -49,6 +49,10 @@ def obtener_pokemon(id):
         print(f"Error tipo {e}")
         return None
 
+def sortear_ids(cantidad):
+    for i in range(cantidad):
+        yield random.randint(1,151)  #Sorteo de IDs de pokemon entre 1 y 151
+
 
 #Funcion target del hilo. Administra las llamadas con una queue
 def hilo_oleada(cola_datos, evento_terminacion):
@@ -57,7 +61,8 @@ def hilo_oleada(cola_datos, evento_terminacion):
         if evento_terminacion.is_set():     #Vuelve a preguntar si el juego termino por si en la pausa lo quitaste
             return
         
-        ids_tanda = [random.randint(1,151) for i in range (5)]      # Sorteo de 5 IDs
+        #ids_tanda = [random.randint(1,151) for i in range (5)]      # Sorteo de 5 IDs
+        ids_tanda = sortear_ids(5)
         nueva_tanda = []
 
         for p in ids_tanda:
