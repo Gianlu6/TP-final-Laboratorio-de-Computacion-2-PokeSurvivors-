@@ -18,7 +18,6 @@ from Items import Item, soltar_item     #Importo solo lo que uso de Items
 juego_pausado = False
 contador_muertes = 0
 items = []          #Lista con los items que estan tirados en el mapa
-PUNTOS_POR_KILL = 5
 
 #cargar imagen de menu
 menu_start = pygame.image.load("sprites/menu_start.png").convert_alpha()

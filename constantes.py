@@ -58,6 +58,8 @@ FUENTE_DANIO = pygame.font.Font("recursos\Pokemon Solid.ttf",16)    #La misma po
 
 COEFICIENTE_ESCALA = 0.3
 
+PUNTOS_POR_KILL = 5
+
 def mostrar_texto(texto, fuente, color, x, y):
     img = fuente.render(texto, True, color)
     VENTANA.blit(img, (x, y))
