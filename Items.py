@@ -41,7 +41,6 @@ class Item(Entidad):
     def cargar_sprite(ruta, color):
         try:
             superficie = pygame.image.load(ruta).convert_alpha()
-            #superficie.fill(color, special_flags=pygame.BLEND_RGBA_MULT)
         except FileNotFoundError:
             return Item.crear_sprite(color)
         return superficie
