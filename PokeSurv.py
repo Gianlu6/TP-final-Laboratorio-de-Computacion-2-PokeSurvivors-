@@ -76,10 +76,13 @@ def nueva_partida():
     barra_prota = BarraVida(100, 600, 300, 50, prota.vida_max)
             
 def jugar():
-    global juego_pausado, contador_muertes
+    global juego_pausado, contador_muertes, evento_terminador
     global spawn_activo
+
+    print(threading.active_count())
     
     #Se inician el hilo secundario
+    evento_terminador = threading.Event()
     hilo1 = threading.Thread(target=hilo_oleada,args=(cola_main,evento_terminador),daemon=True)
     hilo1.start()
     ejecutando = True
@@ -188,6 +191,7 @@ def jugar():
             
     
             if prota.vida <= 0:
+                evento_terminador.set()     # Cierro el hilo de oleadas para que no siga corriendo en segundo plano
                 return                      # murió: vuelve a main()
 
 
