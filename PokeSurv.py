@@ -12,11 +12,12 @@ from BarraVida import *
 from sprites import *
 from Boton import *
 from Llamada_Api import *
+from Items import Item, soltar_item     #Importo solo lo que uso de Items
 
 #variables de juego
 juego_pausado = False
 contador_muertes = 0
-
+items = []          #Lista con los items que estan tirados en el mapa
 
 #cargar imagen de menu
 menu_start = pygame.image.load("sprites/menu_start.png").convert_alpha()
@@ -62,11 +63,13 @@ def menu_principal():
 
 def nueva_partida():
     global camara_grupo, prota, barra_prota, juego_pausado, contador_muertes
-    
+
     juego_pausado = False
     reiniciar_arboles()
     contador_muertes = 0
     enemigos.clear()
+    items.clear()               #Vacio los items de la partida anterior. Con clear no hace falta global porque modifico la lista, no la reasigno
+    Item.reiniciar_contador()
     camara_grupo = GrupoCamara("recursos/pasto.jpg")
     prota = Personaje(1000, 55, 40, ELECTRICO, WIDTH//2, HEIGHT//2,
                       prota_sprite, camara_grupo, 1, VELOCIDAD_PERSONAJE)
@@ -170,8 +173,17 @@ def jugar():
             for e in enemigos:
                 if not e.estoy_vivo:
                     contador_muertes += 1
+                    prota.puntos += PUNTOS_POR_KILL
                     prota.ganar_xp(25)
+                    item_soltado = soltar_item(e.x, e.y, camara_grupo)     #El decorador decide si suelta algo o devuelve None
+                    if item_soltado is not None:
+                        items.append(item_soltado)
             enemigos[:] = [e for e in enemigos if e.estoy_vivo]
+
+            #RECOLECCION DE ITEMS:
+            for item in items:
+                item.intentar_recoger(prota)
+            items[:] = [item for item in items if item.alive()]     #Saco de la lista los que ya se agarraron (kill los saca del grupo)
 
             
     
@@ -190,7 +202,8 @@ def jugar():
         barra_prota.dibujar(VENTANA, prota.vida, prota.vida_max)
         mostrar_texto(f"{prota.vida}/{prota.vida_max}", FUENTE_POKEMON2, AMARILLO, 200, 610)
         mostrar_texto(f"{prota.vida}/{prota.vida_max}", FUENTE_POKEMON1, NEGRO, 200, 610)
-        mostrar_texto(f"{contador_muertes}", FUENTE_POKEMON2, NEGRO, 100, 100)
+        mostrar_texto(f"Kills: {contador_muertes}", FUENTE_POKEMON2, NEGRO, 100, 100)
+        mostrar_texto(f"Puntos: {prota.puntos}", FUENTE_POKEMON2, NEGRO, 800, 100)
 
         #MENU PAUSA
         if juego_pausado:
