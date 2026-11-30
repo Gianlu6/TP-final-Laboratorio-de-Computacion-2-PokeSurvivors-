@@ -61,6 +61,45 @@ def menu_principal():
         pygame.display.flip()
         RELOJ.tick(60)
 
+#Pantalla que aparece al morir, muestra el resumen de la partida hasta que toques una tecla
+def pantalla_game_over(resumen):
+    fondo = VENTANA.copy()                                      #Congelo el ultimo frame del juego
+    capa_oscura = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+    capa_oscura.fill((0, 0, 0, 160))                            #Negro semitransparente (el 4to valor es el alfa)
+
+    minutos, segundos = divmod(resumen["tiempo_ms"] // 1000, 60)
+    lineas = [f"Kills: {resumen['kills']}",
+              f"Puntos: {resumen['puntos']}",
+              f"Nivel: {resumen['nivel']}",
+              f"Items: {resumen['items']}",
+              f"Tiempo: {minutos:02}:{segundos:02}"]
+
+    inicio = pygame.time.get_ticks()        #Ignoro teclas el primer segundo para no saltear la pantalla sin querer
+
+    while True:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+            if pygame.time.get_ticks() - inicio > 1000:
+                if event.type in (pygame.KEYDOWN, pygame.MOUSEBUTTONDOWN):
+                    return                  #Vuelvo a main() y de ahi al menu
+
+        VENTANA.blit(fondo, (0, 0))
+        VENTANA.blit(capa_oscura, (0, 0))
+
+        titulo = "GAME OVER"
+        mostrar_texto(titulo, FUENTE_POKEMON2, AMARILLO, WIDTH//2 - FUENTE_POKEMON2.size(titulo)[0]//2, 180)
+
+        for i, linea in enumerate(lineas):  #Cada linea 50 pixeles mas abajo que la anterior
+            mostrar_texto(linea, FUENTE_POKEMON2, BLANCO, WIDTH//2 - FUENTE_POKEMON2.size(linea)[0]//2, 280 + i*50)
+
+        aviso = "Toca una tecla para volver al menu"
+        mostrar_texto(aviso, FUENTE_DANIO, BLANCO, WIDTH//2 - FUENTE_DANIO.size(aviso)[0]//2, 560)
+
+        pygame.display.flip()
+        RELOJ.tick(60)
+
 def nueva_partida():
     global camara_grupo, prota, barra_prota, juego_pausado, contador_muertes
 
@@ -80,6 +119,8 @@ def jugar():
     global juego_pausado, contador_muertes, evento_terminador
     global spawn_activo
 
+    inicio_partida = pygame.time.get_ticks()    #Guardo en que milisegundo arranco la partida
+    
     #Se inician el hilo secundario
     evento_terminador = threading.Event()
     hilo1 = threading.Thread(target=hilo_oleada,args=(cola_main,evento_terminador),daemon=True)
@@ -191,7 +232,15 @@ def jugar():
     
             if prota.vida <= 0:
                 evento_terminador.set()     # Cierro el hilo de oleadas para que no siga corriendo en segundo plano
-                return                      # murió: vuelve a main()
+                tiempo_ms = pygame.time.get_ticks() - inicio_partida    #Lo que dura la partida es el ahora menos el inicio
+                datos_juego = {
+                                "kills": contador_muertes, 
+                                "puntos": prota.puntos, 
+                                "nivel": prota.nivel, 
+                                "items": Item.recolectados, 
+                                "tiempo_ms": tiempo_ms
+                                }
+                return datos_juego                    # murió: vuelve a main()
 
 
 
@@ -222,7 +271,8 @@ def main():
     while True:
         menu_principal()
         nueva_partida()
-        jugar()
+        resumen = jugar()
+        pantalla_game_over(resumen)
     
 if __name__ =='__main__':               #Llamada al main() para ejecutar código principal
     pygame.init()
