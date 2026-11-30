@@ -95,7 +95,18 @@ def spawneo_enemigos(personaje, grupo, especies_activas):
         y = int(personaje.y + desplazamiento_spawn.y)   
 
         especie_elegida = random.choice(especies_activas)       #Random choise elige elemento al azar de un iterable
-        enemigos.append(Enemigo(int(especie_elegida['vida']*multiplicador_stats), int(especie_elegida['ataque']*multiplicador_stats), int(especie_elegida['defensa']), especie_elegida['tipo'], x, y, especie_elegida['sprite_final'], grupo))
+        enemigos.append(
+                        Enemigo(
+                                int(especie_elegida['vida']*multiplicador_stats), 
+                                int(especie_elegida['ataque']*multiplicador_stats), 
+                                int(especie_elegida['defensa']*multiplicador_stats), 
+                                especie_elegida['tipo'], 
+                                x, 
+                                y, 
+                                especie_elegida['sprite_final'], 
+                                grupo
+                                )
+                        )
 
     for enemigo in enemigos:
         enemigo.avanzar(personaje)
